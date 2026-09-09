@@ -576,11 +576,12 @@ body {
 
 /* Boblen vokser ved klikk og forankres i midten av det synlige vinduet. */
 .pipe-wrapper.is-open .speech-bubble {
-    bottom: calc(100% + 88px);
+    top: var(--bubble-top);
+    bottom: auto;
     left: var(--bubble-left, 50%);
     width: min(720px, max(340px, 78vw));
     max-width: calc(100vw - 32px);
-    max-height: min(460px, calc(100vh - 120px));
+    max-height: 460px;
     overflow-y: auto;
     margin-bottom: 0;
     padding: 34px 42px 32px;
@@ -724,24 +725,6 @@ body {
 .cv-skill-list {
     font-size: 21px;
     line-height: 1.05;
-}
-
-.about-highlights {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    margin: 16px 0;
-}
-
-.about-highlights span {
-    padding: 5px 9px 4px;
-    background: rgba(255, 255, 255, 0.35);
-    border: 2px solid #2b2b2b;
-    border-radius: 6px;
-    color: #4b9e17;
-    font-size: 18px;
-    line-height: 1;
 }
 
 .contact-details {

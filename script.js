@@ -2,6 +2,7 @@
 const SCENE_WIDTH = 1168;
 const SCENE_HEIGHT = 784;
 const BUBBLE_EDGE_GUTTER = 16;
+const BUBBLE_MAX_HEIGHT = 460;
 const BUBBLE_POINTER_GUTTER = 8;
 const scene = document.getElementById('scene');
 const pipeContainer = document.getElementById('pipeContainer');
@@ -40,7 +41,9 @@ function resetWrapper(wrapper) {
         bubble.setAttribute('aria-hidden', 'true');
         bubble.style.removeProperty('--bubble-left');
         bubble.style.removeProperty('--bubble-pointer');
+        bubble.style.removeProperty('--bubble-top');
         bubble.style.removeProperty('max-width');
+        bubble.style.removeProperty('max-height');
     }
 }
 
@@ -57,16 +60,22 @@ function positionOpenBubble(wrapper) {
     // Begrens boblen ut fra den faktiske skalaen, slik at den også holder seg
     // innenfor smale eller høye nettleservinduer.
     bubble.style.maxWidth = `${Math.max(0, (window.innerWidth - BUBBLE_EDGE_GUTTER * 2) / sceneScale)}px`;
+    bubble.style.maxHeight = `${Math.min(
+        BUBBLE_MAX_HEIGHT,
+        Math.max(0, (window.innerHeight - BUBBLE_EDGE_GUTTER * 2) / sceneScale)
+    )}px`;
 
     const bubbleRect = bubble.getBoundingClientRect();
     if (!bubbleRect.width) return;
 
-    // Forankre boblen i midten av det synlige vinduet, uavhengig av hvilket rør
-    // som åpnes. Verdien konverteres tilbake til scenens koordinater fordi hele
-    // scenen skaleres med CSS transform.
+    // Forankre boblen i midten og 16 px fra toppen av det synlige vinduet,
+    // uavhengig av hvilket rør som åpnes. Verdiene konverteres tilbake til
+    // scenens koordinater fordi hele scenen skaleres med CSS transform.
     const wrapperRect = wrapper.getBoundingClientRect();
     const bubbleCenterFromWrapper = (window.innerWidth / 2 - wrapperRect.left) / sceneScale;
+    const bubbleTopFromWrapper = (BUBBLE_EDGE_GUTTER - wrapperRect.top) / sceneScale;
     bubble.style.setProperty('--bubble-left', `${bubbleCenterFromWrapper}px`);
+    bubble.style.setProperty('--bubble-top', `${bubbleTopFromWrapper}px`);
 
     // Halen peker mot røret når det er mulig, men holdes innenfor boblen hvis
     // røret selv ligger utenfor den synlige delen av scenen.
