@@ -1,6 +1,7 @@
 // --- Skalering av scenen ---
 const SCENE_WIDTH = 1168;
 const SCENE_HEIGHT = 784;
+const NARROW_SCENE_WIDTH = 720;
 const BUBBLE_EDGE_GUTTER = 16;
 const BUBBLE_MAX_HEIGHT = 460;
 const BUBBLE_POINTER_GUTTER = 8;
@@ -22,6 +23,12 @@ function resizeScene() {
     const offsetY = (window.innerHeight - scaledHeight) / 2;
 
     scene.style.transform = `translate(${offsetX}px, ${offsetY}px) scale(${scale})`;
+    // Hvor mye av scenens bredde som faktisk er synlig. Rørene og introen
+    // holder seg innenfor denne bredden når sidene av scenen blir kuttet.
+    const visibleWidth = Math.min(SCENE_WIDTH, window.innerWidth / scale);
+    scene.style.setProperty('--visible-width', `${visibleWidth}px`);
+    scene.classList.toggle('is-narrow', visibleWidth < NARROW_SCENE_WIDTH);
+
     scene.style.setProperty('--intro-top', `${Math.max(28, (24 - offsetY) / scale)}px`);
 
     const openWrapper = pipeWrappers.find((wrapper) => wrapper.classList.contains('is-open'));

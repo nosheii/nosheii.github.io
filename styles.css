@@ -7,7 +7,11 @@ body {
     background: #5c94fc;
 }
 
+/* position: relative gjør at body klipper den absolutt plasserte scenen. Uten
+   dette utvider mobilnettlesere window.innerWidth til hele scenens bredde, og
+   skaleringen i script.js blir altfor stor. */
 body {
+    position: relative;
     min-width: 320px;
 }
 
@@ -361,8 +365,9 @@ body {
 .pipe-container {
     position: absolute;
     bottom: 0;
-    left: 0;
-    width: 100%;
+    left: 50%;
+    width: var(--visible-width, 100%);
+    transform: translateX(-50%);
     display: flex;
     justify-content: space-evenly;
     align-items: flex-end;
@@ -373,8 +378,7 @@ body {
     --bubble-offset: 0px;
     --bubble-pointer: 50%;
     position: relative;
-    width: 15%;
-    max-width: 176px;
+    width: 175px;
     display: flex;
     justify-content: center;
     align-items: flex-end;
@@ -971,4 +975,75 @@ body {
     .full-content .about-cats {
         width: min(100%, 260px);
     }
+}
+
+/* Smal scene (typisk mobil i stående format). script.js setter is-narrow når
+   de fire rørene ikke får plass i full størrelse. Mindre rør står da oppå
+   gresset, og figuren skaleres sammen med dem. */
+.scene.is-narrow {
+    --pipe-width: min(calc(var(--visible-width) * 0.22), 130px);
+}
+
+.scene.is-narrow .pipe-container {
+    bottom: 112px;
+}
+
+.scene.is-narrow .pipe-wrapper {
+    width: var(--pipe-width);
+}
+
+.scene.is-narrow .person-slot {
+    left: 47%;
+    width: calc(var(--pipe-width) * 0.62);
+}
+
+.scene.is-narrow .pipe-wrapper:hover .person-slot,
+.scene.is-narrow .pipe-wrapper:focus-visible .person-slot,
+.scene.is-narrow .pipe-wrapper.is-open .person-slot {
+    transform: translate(-50%, calc(var(--pipe-width) * -0.5)) scale(1);
+}
+
+.scene.is-narrow .pipe-wrapper:not(.is-open) .speech-bubble {
+    bottom: calc(100% + var(--pipe-width) * 0.65);
+}
+
+/* Hold forhåndsvisningen for de ytterste rørene innenfor skjermkanten. */
+.scene.is-narrow .pipe-wrapper:first-child:not(.is-open) .speech-bubble {
+    left: calc(50% + 45px);
+}
+
+.scene.is-narrow .pipe-wrapper:last-child:not(.is-open) .speech-bubble {
+    left: calc(50% - 45px);
+}
+
+.scene.is-narrow .pipe-wrapper:first-child .speech-bubble::before,
+.scene.is-narrow .pipe-wrapper:first-child .speech-bubble::after {
+    left: calc(50% - 45px);
+}
+
+.scene.is-narrow .pipe-wrapper:last-child .speech-bubble::before,
+.scene.is-narrow .pipe-wrapper:last-child .speech-bubble::after {
+    left: calc(50% + 45px);
+}
+
+.scene.is-narrow .pipe-wrapper.is-open .speech-bubble {
+    padding: 32px 20px 24px;
+}
+
+.scene.is-narrow .intro-panel {
+    width: var(--visible-width);
+    padding: 0 16px;
+}
+
+.scene.is-narrow .intro-panel::before,
+.scene.is-narrow .intro-panel::after {
+    display: none;
+}
+
+.scene.is-narrow .intro-panel h1 {
+    font-size: min(calc(var(--visible-width) * 0.18), 76px);
+}
+
+.scene.is-narrow .intro-panel h1 span {
+    display: block;
 }
