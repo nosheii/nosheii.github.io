@@ -5,12 +5,15 @@ const NARROW_SCENE_WIDTH = 720;
 const BUBBLE_EDGE_GUTTER = 16;
 const BUBBLE_MAX_HEIGHT = 460;
 const BUBBLE_POINTER_GUTTER = 8;
+const PIPE_SWITCH_FALLBACK = 700;
 const scene = document.getElementById('scene');
 const pipeContainer = document.getElementById('pipeContainer');
 const pipeWrappers = [...document.querySelectorAll('.pipe-wrapper')];
 
 let bubblePositionFrame = null;
 let bubblePositionTimer = null;
+let pipeSwitchTimer = null;
+let nextWrapper = null;
 
 function resizeScene() {
     const scaleX = window.innerWidth / SCENE_WIDTH;
@@ -40,7 +43,7 @@ window.addEventListener('load', resizeScene);
 resizeScene();
 
 function resetWrapper(wrapper) {
-    wrapper.classList.remove('is-open');
+    wrapper.classList.remove('is-open', 'is-entering', 'is-leaving');
     wrapper.setAttribute('aria-expanded', 'false');
 
     const bubble = wrapper.querySelector('.speech-bubble');
@@ -110,10 +113,61 @@ function scheduleBubblePosition(wrapper) {
 }
 
 function openPipe(wrapper) {
-    pipeWrappers.forEach((otherWrapper) => {
-        if (otherWrapper !== wrapper) resetWrapper(otherWrapper);
-    });
+    // Et bytte er allerede i gang: la jenta dukke ferdig, og åpne det siste
+    // røret som ble valgt.
+    if (pipeSwitchTimer !== null) {
+        nextWrapper = wrapper;
+        return;
+    }
 
+    const openWrapper = pipeWrappers.find((otherWrapper) => otherWrapper.classList.contains('is-open'));
+    if (openWrapper === wrapper) return;
+    if (openWrapper) {
+        switchPipe(openWrapper, wrapper);
+        return;
+    }
+
+    showPipe(wrapper);
+}
+
+function switchPipe(fromWrapper, toWrapper) {
+    const personSlot = fromWrapper.querySelector('.person-slot');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    nextWrapper = toWrapper;
+    scene.classList.add('is-switching');
+    fromWrapper.classList.remove('is-entering');
+    fromWrapper.classList.add('is-leaving');
+    fromWrapper.setAttribute('aria-expanded', 'false');
+
+    const finishSwitch = () => {
+        const wrapper = nextWrapper;
+        clearTimeout(pipeSwitchTimer);
+        personSlot.removeEventListener('animationend', handleDuckEnd);
+        pipeSwitchTimer = null;
+        nextWrapper = null;
+        resetWrapper(fromWrapper);
+        scene.classList.remove('is-switching');
+
+        if (wrapper) {
+            wrapper.classList.add('is-entering');
+            showPipe(wrapper);
+        } else {
+            scene.classList.remove('has-open-bubble');
+        }
+    };
+
+    const handleDuckEnd = (event) => {
+        if (event.animationName === 'person-duck') finishSwitch();
+    };
+
+    // Vent til hun faktisk er nede. Timeren er bare en reserve i tilfelle
+    // animasjonen er slått av eller blir avbrutt.
+    personSlot.addEventListener('animationend', handleDuckEnd);
+    pipeSwitchTimer = window.setTimeout(finishSwitch, reduceMotion ? 0 : PIPE_SWITCH_FALLBACK);
+}
+
+function showPipe(wrapper) {
     wrapper.classList.add('is-open');
     wrapper.setAttribute('aria-expanded', 'true');
 
@@ -125,6 +179,12 @@ function openPipe(wrapper) {
 }
 
 function closePipe(wrapper) {
+    // Lukkes det midt i et bytte, dukker jenta ferdig uten at et nytt rør åpnes.
+    if (pipeSwitchTimer !== null) {
+        nextWrapper = null;
+        return;
+    }
+
     resetWrapper(wrapper);
     scene.classList.remove('has-open-bubble');
     wrapper.focus({ preventScroll: true });
@@ -133,14 +193,13 @@ function closePipe(wrapper) {
 pipeWrappers.forEach((wrapper) => {
     wrapper.addEventListener('click', (event) => {
         if (event.target.closest('.close-button')) return;
-        if (wrapper.classList.contains('is-open')) return;
         openPipe(wrapper);
     });
 
     wrapper.addEventListener('keydown', (event) => {
         if (event.key === 'Enter' || event.key === ' ') {
             event.preventDefault();
-            if (!wrapper.classList.contains('is-open')) openPipe(wrapper);
+            openPipe(wrapper);
         }
     });
 

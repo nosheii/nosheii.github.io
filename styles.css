@@ -377,6 +377,9 @@ body {
 .pipe-wrapper {
     --bubble-offset: 0px;
     --bubble-pointer: 50%;
+    /* Hvor figuren står når hun er oppe, og hvor hun gjemmer seg i røret. */
+    --person-up: -88px;
+    --person-down: 50px;
     position: relative;
     width: 175px;
     display: flex;
@@ -447,7 +450,7 @@ body {
     flex-direction: column;
     align-items: center;
     opacity: 0;
-    transform: translate(-50%, 50px) scale(0.84);
+    transform: translate(-50%, var(--person-down)) scale(0.84);
     transform-origin: bottom center;
     transition: opacity 0.15s ease, transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
     pointer-events: none;
@@ -456,7 +459,7 @@ body {
 .pipe-wrapper:hover .person-slot,
 .pipe-wrapper:focus-visible .person-slot {
     opacity: 1;
-    transform: translate(-50%, -88px) scale(1);
+    transform: translate(-50%, var(--person-up)) scale(1);
 }
 
 .person {
@@ -572,7 +575,7 @@ body {
 .pipe-wrapper.is-open .person-slot {
     z-index: 5;
     opacity: 1;
-    transform: translate(-50%, -88px) scale(1);
+    transform: translate(-50%, var(--person-up)) scale(1);
     transition: opacity 0.15s ease, transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
     pointer-events: auto;
 }
@@ -630,6 +633,105 @@ body {
 
 .pipe-wrapper.is-open .full-content {
     display: block;
+}
+
+/* Når et rør er åpent, er jenta opptatt der. De andre rørene viser bare
+   teksten sin, rett over kanten siden det ikke står noen under den. */
+.scene.has-open-bubble .pipe-wrapper:not(.is-open) .person-slot {
+    opacity: 0;
+    transform: translate(-50%, var(--person-down)) scale(0.84);
+}
+
+.scene.has-open-bubble .pipe-wrapper:not(.is-open):hover .speech-bubble,
+.scene.has-open-bubble .pipe-wrapper:not(.is-open):focus-visible .speech-bubble {
+    bottom: calc(100% + 20px);
+    z-index: 8;
+}
+
+.scene.has-open-bubble .pipe-wrapper:not(.is-open) .teaser-text {
+    margin: 0;
+}
+
+/* Bytte av rør: først dukker jenta helt ned (is-leaving), så hopper hun opp av
+   det nye røret (is-entering). script.js venter til person-duck er ferdig. */
+.pipe-wrapper.is-entering .person-slot {
+    transition: none;
+    animation: person-pop 0.3s both;
+}
+
+.pipe-wrapper.is-leaving .person-slot {
+    opacity: 0;
+    transform: translate(-50%, var(--person-down)) scale(0.84);
+    transition: none;
+    animation: person-duck 0.22s both;
+    pointer-events: none;
+}
+
+.pipe-wrapper.is-leaving .speech-bubble {
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-50%, 10px) scale(0.97);
+    pointer-events: none;
+    transition: opacity 0.15s ease, transform 0.18s ease-in, visibility 0.18s ease;
+}
+
+/* Forhåndsvisningen toner ut under byttet, så den store boblen kan tone inn. */
+.scene.is-switching .pipe-wrapper:not(.is-open) .speech-bubble {
+    opacity: 0;
+}
+
+/* z-index byttes på toppen av hoppet, når føttene er over rørkanten. Slik
+   lander hun foran kanten, men forsvinner bak den på vei ned. */
+@keyframes person-pop {
+    0% {
+        z-index: 1;
+        opacity: 1;
+        transform: translate(-50%, var(--person-down)) scale(0.84);
+        animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+    }
+
+    60% {
+        z-index: 1;
+        opacity: 1;
+        transform: translate(-50%, calc(var(--person-up) * 1.22)) scale(1);
+        animation-timing-function: ease-in-out;
+    }
+
+    60.1% {
+        z-index: 5;
+    }
+
+    100% {
+        z-index: 5;
+        opacity: 1;
+        transform: translate(-50%, var(--person-up)) scale(1);
+    }
+}
+
+@keyframes person-duck {
+    0% {
+        z-index: 5;
+        opacity: 1;
+        transform: translate(-50%, var(--person-up)) scale(1);
+        animation-timing-function: ease-out;
+    }
+
+    34.9% {
+        z-index: 5;
+    }
+
+    35% {
+        z-index: 1;
+        opacity: 1;
+        transform: translate(-50%, calc(var(--person-up) * 1.2)) scale(1);
+        animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.6);
+    }
+
+    100% {
+        z-index: 1;
+        opacity: 1;
+        transform: translate(-50%, var(--person-down)) scale(0.84);
+    }
 }
 
 .bubble-kicker {
@@ -907,7 +1009,9 @@ body {
         background-position: 0% 0;
     }
 
-    .pipe-wrapper.is-open .person {
+    .pipe-wrapper.is-open .person,
+    .pipe-wrapper.is-entering .person-slot,
+    .pipe-wrapper.is-leaving .person-slot {
         animation: none;
     }
 }
@@ -992,18 +1096,14 @@ body {
 }
 
 .scene.is-narrow .pipe-wrapper {
+    --person-up: calc(var(--pipe-width) * -0.5);
+    --person-down: calc(var(--pipe-width) * 0.3);
     width: var(--pipe-width);
 }
 
 .scene.is-narrow .person-slot {
     left: 47%;
     width: calc(var(--pipe-width) * 0.62);
-}
-
-.scene.is-narrow .pipe-wrapper:hover .person-slot,
-.scene.is-narrow .pipe-wrapper:focus-visible .person-slot,
-.scene.is-narrow .pipe-wrapper.is-open .person-slot {
-    transform: translate(-50%, calc(var(--pipe-width) * -0.5)) scale(1);
 }
 
 .scene.is-narrow .pipe-wrapper:not(.is-open) .speech-bubble {
