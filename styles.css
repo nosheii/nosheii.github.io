@@ -521,6 +521,9 @@ body {
     text-align: center;
     opacity: 0;
     visibility: hidden;
+    /* Må også gjelde mens boblen toner ut, ellers fanger den pekeren og starter
+       hover på nytt i en løkke. */
+    pointer-events: none;
     transform: translateX(-50%) scale(0.86);
     transform-origin: bottom center;
     transition: width 0.42s cubic-bezier(0.34, 1.56, 0.64, 1),
